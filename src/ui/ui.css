@@ -1,0 +1,913 @@
+:root {
+  --gui-bg: #05080b;
+  --gui-cyan: #57d9ff;
+  --gui-amber: #ffb454;
+  --gui-red: #ff5a52;
+  --gui-green: #35ff8a;
+  --gui-border: rgba(87, 217, 255, 0.25);
+  --gui-panel: rgba(6, 14, 20, 0.82);
+  --gui-text: #cfe9f5;
+  --gui-dim: #7fa3b8;
+  --gui-sans: 'Segoe UI', system-ui, sans-serif;
+  --gui-mono: Consolas, 'Lucida Console', monospace;
+}
+
+#game-ui {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  font-family: var(--gui-sans);
+  color: var(--gui-text);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.gui-hidden {
+  display: none !important;
+}
+
+#game-ui button {
+  pointer-events: auto;
+}
+
+button.gui-btn {
+  position: relative;
+  display: inline-block;
+  padding: 13px 36px;
+  background: rgba(87, 217, 255, 0.07);
+  border: 1px solid var(--gui-cyan);
+  color: var(--gui-cyan);
+  font-family: var(--gui-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  text-transform: uppercase;
+  cursor: pointer;
+  overflow: hidden;
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+button.gui-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(220, 246, 255, 0.35), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.5s ease;
+}
+
+button.gui-btn:hover,
+button.gui-btn:focus-visible {
+  background: rgba(87, 217, 255, 0.18);
+  color: #e2f7ff;
+  border-color: #9fe6ff;
+  box-shadow: 0 0 22px rgba(87, 217, 255, 0.35), inset 0 0 14px rgba(87, 217, 255, 0.15);
+}
+
+button.gui-btn:hover::after {
+  left: 130%;
+}
+
+button.gui-btn:focus-visible {
+  outline: 1px solid #ffffff;
+  outline-offset: 3px;
+}
+
+.gui-cut {
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+.gui-cut-sm {
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+
+.gui-panel {
+  background: var(--gui-panel);
+  border: 1px solid var(--gui-border);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.gui-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.gui-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(165, 224, 255, 0.9) 0,
+    rgba(165, 224, 255, 0.9) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  opacity: 0.05;
+  animation: scanlineMove 11s linear infinite;
+}
+
+.gui-crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--gui-cyan);
+  box-shadow: 0 0 6px rgba(87, 217, 255, 0.85);
+}
+
+.gui-crosshair::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 1px solid var(--gui-cyan);
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.gui-crosshair.active::after {
+  animation: guiRing 1.15s ease-out infinite;
+}
+
+.gui-room-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 16vh;
+  z-index: 6;
+  text-align: center;
+  font-family: var(--gui-sans);
+  font-weight: 600;
+  font-size: clamp(22px, 4vw, 40px);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  color: #ecf8ff;
+  text-shadow: 0 0 18px rgba(87, 217, 255, 0.45), 0 0 42px rgba(87, 217, 255, 0.2);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gui-room-title::after {
+  content: '';
+  display: block;
+  width: 190px;
+  height: 1px;
+  margin: 14px auto 0;
+  background: linear-gradient(90deg, transparent, var(--gui-cyan), transparent);
+  transform: scaleX(0);
+}
+
+.gui-room-title.show {
+  animation: guiTracking 2.4s ease both;
+}
+
+.gui-room-title.show::after {
+  animation: guiLineIn 2.4s ease both;
+}
+
+.gui-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 11vh;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  font-family: var(--gui-mono);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--gui-text);
+}
+
+.gui-prompt.pulse {
+  animation: guiPromptIn 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+.gui-toasts {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  width: min(340px, 82vw);
+}
+
+.gui-toast {
+  width: 100%;
+  padding: 10px 14px 10px 18px;
+  border-left: 2px solid var(--gui-cyan);
+  font-family: var(--gui-mono);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--gui-text);
+  animation: slideLeftIn 0.35s ease both;
+}
+
+.gui-toast.alert {
+  border-left-color: var(--gui-red);
+  color: #ffdcd9;
+  box-shadow: inset 0 0 18px rgba(255, 90, 82, 0.12), 0 0 14px rgba(255, 90, 82, 0.15);
+}
+
+.gui-toast.out {
+  animation: guiFadeOut 0.45s ease both;
+}
+
+.gui-objectives {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  z-index: 4;
+  width: min(300px, 70vw);
+  padding: 14px 16px;
+}
+
+.gui-objectives h3 {
+  margin: 0 0 10px;
+  font-family: var(--gui-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gui-cyan);
+}
+
+.gui-objectives-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gui-objective {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: var(--gui-mono);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--gui-dim);
+  transition: color 0.3s ease;
+}
+
+.gui-objective-txt {
+  transition: color 0.3s ease;
+}
+
+.gui-check {
+  flex: 0 0 auto;
+  position: relative;
+  width: 12px;
+  height: 12px;
+  margin-top: 2px;
+  border: 1px solid var(--gui-border);
+  background: rgba(87, 217, 255, 0.06);
+  transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.gui-objective.done {
+  color: var(--gui-green);
+}
+
+.gui-objective.done .gui-objective-txt {
+  color: var(--gui-green);
+  text-decoration: line-through;
+  text-decoration-color: rgba(53, 255, 138, 0.7);
+}
+
+.gui-objective.done .gui-check {
+  border-color: var(--gui-green);
+  background: rgba(53, 255, 138, 0.16);
+  box-shadow: 0 0 8px rgba(53, 255, 138, 0.35);
+}
+
+.gui-objective.done .gui-check::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0;
+  width: 4px;
+  height: 8px;
+  border: solid var(--gui-green);
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+  animation: fadeIn 0.25s ease both;
+}
+
+.gui-dialogue {
+  position: absolute;
+  top: 50%;
+  right: 26px;
+  transform: translateY(-50%);
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, 86vw);
+  max-height: 62vh;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.gui-dialogue:not(.gui-hidden) {
+  animation: slideLeftIn 0.35s ease both;
+}
+
+.gui-dialogue-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--gui-border);
+}
+
+.gui-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.gui-dot.red {
+  background: var(--gui-red);
+  box-shadow: 0 0 6px rgba(255, 90, 82, 0.7);
+}
+
+.gui-dot.amber {
+  background: var(--gui-amber);
+  box-shadow: 0 0 6px rgba(255, 180, 84, 0.7);
+}
+
+.gui-dot.green {
+  background: var(--gui-green);
+  box-shadow: 0 0 6px rgba(53, 255, 138, 0.7);
+}
+
+.gui-dialogue-name {
+  margin-left: auto;
+  font-family: var(--gui-mono);
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gui-cyan);
+}
+
+.gui-dialogue-body {
+  position: relative;
+  overflow-y: auto;
+  min-height: 90px;
+  padding: 16px;
+  font-family: var(--gui-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  color: #bfe3f2;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.gui-dialogue-body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(87, 217, 255, 0.16) 0,
+    rgba(87, 217, 255, 0.16) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  animation: scanlineMove 7s linear infinite;
+}
+
+.gui-dialogue-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.gui-dialogue-body::-webkit-scrollbar-thumb {
+  background: var(--gui-border);
+}
+
+.gui-tw-cursor {
+  color: var(--gui-cyan);
+  text-shadow: 0 0 6px rgba(87, 217, 255, 0.8);
+  animation: typewriterCursor 0.9s steps(1) infinite;
+}
+
+.gui-dialogue-footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--gui-border);
+  font-family: var(--gui-mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: var(--gui-dim);
+}
+
+.gui-key-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 3px 8px;
+  border: 1px solid var(--gui-border);
+  background: rgba(87, 217, 255, 0.07);
+  font-family: var(--gui-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--gui-cyan);
+  text-shadow: 0 0 6px rgba(87, 217, 255, 0.45);
+}
+
+.gui-key-chip.sm {
+  min-width: 24px;
+  padding: 2px 6px;
+  font-size: 10.5px;
+}
+
+.gui-pause,
+.gui-end,
+.gui-intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  transition: opacity 0.55s ease;
+}
+
+.gui-fade-out {
+  opacity: 0 !important;
+}
+
+.gui-pause {
+  z-index: 20;
+  background: rgba(4, 7, 10, 0.5);
+  backdrop-filter: blur(14px) saturate(0.85);
+  -webkit-backdrop-filter: blur(14px) saturate(0.85);
+}
+
+.gui-pause:not(.gui-hidden) {
+  animation: fadeIn 0.3s ease both;
+}
+
+.gui-center-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 38px 56px;
+  text-align: center;
+}
+
+.gui-hud-title {
+  margin: 0;
+  font-family: var(--gui-sans);
+  font-weight: 600;
+  font-size: clamp(24px, 3.4vw, 36px);
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  text-transform: uppercase;
+  color: #ecf8ff;
+}
+
+.gui-pause .gui-hud-title {
+  text-shadow: 0 0 18px rgba(87, 217, 255, 0.45);
+}
+
+.gui-end {
+  z-index: 22;
+  background: rgba(4, 7, 10, 0.45);
+}
+
+.gui-end-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.gui-end:not(.gui-hidden) .gui-end-panel {
+  animation: guiPowerIn 0.9s ease both;
+}
+
+.gui-end-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 38%, rgba(210, 248, 255, 0.95), transparent 62%);
+  opacity: 0;
+}
+
+.gui-end:not(.gui-hidden) .gui-end-flash {
+  animation: guiFlash 1s ease-out 0.12s both;
+}
+
+.gui-end-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--gui-green), transparent);
+  box-shadow: 0 0 18px rgba(53, 255, 138, 0.8);
+}
+
+.gui-end:not(.gui-hidden) .gui-end-sweep {
+  animation: guiSweep 1.15s cubic-bezier(0.25, 0, 0.2, 1) 0.28s both;
+}
+
+.gui-end:not(.gui-hidden) .gui-end-inner {
+  animation: slideUp 0.7s ease 0.35s both;
+}
+
+.gui-end-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+.gui-end .gui-hud-title {
+  color: #dcffe9;
+  text-shadow: 0 0 18px rgba(53, 255, 138, 0.5), 0 0 44px rgba(53, 255, 138, 0.25);
+}
+
+.gui-end-stats {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 8px 26px;
+  font-family: var(--gui-mono);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+.gui-end-stats dt {
+  justify-self: end;
+  color: var(--gui-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 11px;
+  line-height: 2;
+}
+
+.gui-end-stats dd {
+  margin: 0;
+  justify-self: start;
+  color: var(--gui-amber);
+}
+
+.gui-end-stats dd.complete {
+  color: var(--gui-green);
+  text-shadow: 0 0 8px rgba(53, 255, 138, 0.5);
+}
+
+.gui-intro {
+  z-index: 30;
+  flex-direction: column;
+  background: var(--gui-bg);
+  overflow: hidden;
+}
+
+.gui-stars,
+.gui-nebula,
+.gui-horizon {
+  position: absolute;
+  inset: 0;
+}
+
+.gui-stars::before,
+.gui-stars::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.gui-stars::before {
+  width: 1px;
+  height: 1px;
+  box-shadow: 14px 92px rgba(205, 235, 255, 0.7), 102px 337px rgba(255, 255, 255, 0.5),
+    149px 578px rgba(160, 215, 245, 0.55), 216px 51px rgba(255, 255, 255, 0.45),
+    274px 808px rgba(205, 235, 255, 0.6), 340px 621px rgba(255, 255, 255, 0.4),
+    407px 239px rgba(160, 215, 245, 0.5), 474px 965px rgba(255, 255, 255, 0.55),
+    528px 134px rgba(205, 235, 255, 0.5), 595px 710px rgba(255, 255, 255, 0.45),
+    653px 394px rgba(160, 215, 245, 0.6), 720px 67px rgba(255, 255, 255, 0.5),
+    777px 873px rgba(205, 235, 255, 0.45), 844px 508px rgba(255, 255, 255, 0.6),
+    909px 282px rgba(160, 215, 245, 0.5), 972px 1016px rgba(255, 255, 255, 0.4),
+    1035px 347px rgba(205, 235, 255, 0.55), 1100px 754px rgba(255, 255, 255, 0.5),
+    1157px 164px rgba(160, 215, 245, 0.45), 1224px 609px rgba(255, 255, 255, 0.55),
+    1283px 436px rgba(205, 235, 255, 0.5), 1350px 927px rgba(255, 255, 255, 0.45),
+    1408px 220px rgba(160, 215, 245, 0.6), 1475px 692px rgba(255, 255, 255, 0.5),
+    1539px 103px rgba(205, 235, 255, 0.45), 1604px 518px rgba(255, 255, 255, 0.55),
+    1667px 794px rgba(160, 215, 245, 0.5), 1730px 311px rgba(255, 255, 255, 0.45),
+    1793px 562px rgba(205, 235, 255, 0.6), 1858px 147px rgba(255, 255, 255, 0.5),
+    1913px 849px rgba(160, 215, 245, 0.45), 82px 993px rgba(255, 255, 255, 0.4),
+    255px 448px rgba(205, 235, 255, 0.55), 443px 739px rgba(255, 255, 255, 0.5),
+    617px 25px rgba(160, 215, 245, 0.55), 799px 655px rgba(255, 255, 255, 0.45),
+    991px 374px rgba(205, 235, 255, 0.6), 1186px 890px rgba(255, 255, 255, 0.5),
+    1377px 265px rgba(160, 215, 245, 0.5), 1568px 721px rgba(255, 255, 255, 0.45),
+    1755px 69px rgba(205, 235, 255, 0.55), 1884px 486px rgba(255, 255, 255, 0.5),
+    361px 1058px rgba(160, 215, 245, 0.4), 898px 947px rgba(255, 255, 255, 0.5),
+    1451px 1041px rgba(205, 235, 255, 0.45), 1689px 378px rgba(255, 255, 255, 0.55);
+}
+
+.gui-stars::after {
+  width: 2px;
+  height: 2px;
+  animation: guiStars 5s ease-in-out infinite alternate;
+  box-shadow: 192px 182px rgba(230, 248, 255, 0.95), 516px 96px rgba(255, 255, 255, 0.85),
+    878px 292px rgba(150, 220, 250, 0.9), 1210px 158px rgba(255, 255, 255, 0.8),
+    1548px 406px rgba(230, 248, 255, 0.9), 1814px 240px rgba(255, 255, 255, 0.85),
+    306px 622px rgba(150, 220, 250, 0.8), 672px 758px rgba(255, 255, 255, 0.9),
+    1046px 592px rgba(230, 248, 255, 0.8), 1402px 876px rgba(255, 255, 255, 0.85),
+    1738px 672px rgba(150, 220, 250, 0.9), 244px 910px rgba(255, 255, 255, 0.8),
+    952px 1010px rgba(230, 248, 255, 0.85), 1310px 346px rgba(255, 255, 255, 0.9),
+    1624px 110px rgba(150, 220, 250, 0.8), 88px 524px rgba(255, 255, 255, 0.85),
+    724px 452px rgba(230, 248, 255, 0.9), 1112px 746px rgba(255, 255, 255, 0.8),
+    1490px 570px rgba(150, 220, 250, 0.85), 1846px 922px rgba(255, 255, 255, 0.9),
+    424px 310px rgba(230, 248, 255, 0.8), 1002px 36px rgba(255, 255, 255, 0.9);
+}
+
+.gui-nebula {
+  background: radial-gradient(ellipse 60% 45% at 72% 26%, rgba(87, 217, 255, 0.09), transparent 62%),
+    radial-gradient(ellipse 50% 40% at 20% 66%, rgba(255, 180, 84, 0.05), transparent 65%),
+    radial-gradient(ellipse 75% 55% at 50% 112%, rgba(53, 255, 138, 0.04), transparent 70%);
+}
+
+.gui-horizon {
+  inset: auto;
+  left: 50%;
+  bottom: -58vw;
+  width: 170vw;
+  height: 170vw;
+  margin-left: -85vw;
+  border-radius: 50%;
+  border-top: 1px solid rgba(87, 217, 255, 0.4);
+  box-shadow: 0 -22px 90px rgba(87, 217, 255, 0.12);
+}
+
+.gui-intro-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  max-width: min(860px, 92vw);
+  padding: 24px;
+  text-align: center;
+  animation: slideUp 0.9s ease both;
+}
+
+.gui-intro-title {
+  margin: 0;
+  font-family: var(--gui-sans);
+  font-weight: 600;
+  font-size: clamp(34px, 6vw, 64px);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  color: #f0faff;
+  text-shadow: 0 0 20px rgba(87, 217, 255, 0.5), 0 0 55px rgba(87, 217, 255, 0.22);
+}
+
+.gui-intro-subtitle {
+  margin: -10px 0 0;
+  max-width: 560px;
+  font-family: var(--gui-mono);
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  line-height: 1.8;
+  color: var(--gui-dim);
+}
+
+.gui-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, max-content));
+  gap: 10px 30px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.gui-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-self: start;
+}
+
+.gui-controls-label {
+  font-family: var(--gui-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gui-dim);
+}
+
+.gui-intro .gui-btn {
+  margin-top: 18px;
+}
+
+.gui-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: min(440px, 72vw);
+  margin-top: 6px;
+}
+
+.gui-loading-track {
+  height: 4px;
+  border: 1px solid var(--gui-border);
+  background: rgba(87, 217, 255, 0.05);
+}
+
+.gui-loading-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(87, 217, 255, 0.55), var(--gui-cyan));
+  box-shadow: 0 0 10px rgba(87, 217, 255, 0.6);
+  transition: width 0.25s ease;
+}
+
+.gui-loading-pct {
+  align-self: flex-end;
+  font-family: var(--gui-mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--gui-cyan);
+  animation: blink 1.2s steps(2) infinite;
+}
+
+.gui-intro-footer {
+  position: absolute;
+  left: 22px;
+  bottom: 18px;
+  z-index: 2;
+  font-family: var(--gui-mono);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  color: rgba(127, 163, 184, 0.55);
+  text-transform: uppercase;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes scanlineMove {
+  from { background-position: 0 0; }
+  to { background-position: 0 64px; }
+}
+
+@keyframes typewriterCursor {
+  0%, 45% { opacity: 1; }
+  50%, 95% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes slideLeftIn {
+  from { opacity: 0; transform: translateY(-50%) translateX(28px); }
+  to { opacity: 1; transform: translateY(-50%) translateX(0); }
+}
+
+@keyframes guiFadeOut {
+  to { opacity: 0; }
+}
+
+@keyframes guiRing {
+  0% { transform: scale(0.4); opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+@keyframes guiPromptIn {
+  0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.94); }
+  60% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.02); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+@keyframes guiTracking {
+  0% { opacity: 0; letter-spacing: 0.85em; }
+  14% { opacity: 1; }
+  76% { opacity: 1; letter-spacing: 0.3em; }
+  100% { opacity: 0; letter-spacing: 0.3em; }
+}
+
+@keyframes guiLineIn {
+  0% { transform: scaleX(0); opacity: 0; }
+  25% { transform: scaleX(1); opacity: 1; }
+  76% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes guiPowerIn {
+  0% { opacity: 0; filter: brightness(2.8); }
+  30% { opacity: 1; filter: brightness(2.2); }
+  100% { opacity: 1; filter: brightness(1); }
+}
+
+@keyframes guiFlash {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes guiSweep {
+  0% { top: -2px; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+@keyframes guiStars {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 720px) {
+  .gui-intro-title {
+    font-size: 28px;
+    letter-spacing: 0.2em;
+    text-indent: 0.2em;
+  }
+
+  .gui-controls-grid {
+    grid-template-columns: minmax(200px, max-content);
+  }
+
+  .gui-center-panel {
+    padding: 26px 22px;
+    gap: 18px;
+  }
+
+  button.gui-btn {
+    padding: 11px 24px;
+    font-size: 13px;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+  }
+
+  .gui-objectives {
+    left: 14px;
+    bottom: 14px;
+    width: min(250px, 62vw);
+    padding: 10px 12px;
+  }
+
+  .gui-toasts {
+    top: 14px;
+    right: 14px;
+    width: min(280px, 78vw);
+  }
+
+  .gui-dialogue {
+    right: 12px;
+    width: calc(100vw - 24px);
+    max-height: 56vh;
+  }
+
+  .gui-prompt {
+    bottom: 16vh;
+    font-size: 12px;
+  }
+
+  .gui-room-title {
+    top: 12vh;
+    font-size: 20px;
+  }
+}

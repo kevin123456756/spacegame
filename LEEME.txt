@@ -1,0 +1,31 @@
+ESTACION KHIONE-7 - Walking Simulator 3D (Three.js)
+=====================================================
+
+COMO JUGAR (opción rápida, sin instalar nada):
+1. Entra en la carpeta "dist"
+2. Arranca cualquier servidor estático, por ejemplo:
+      npx serve dist
+   o con Python:
+      python -m http.server 8080 --directory dist
+3. Abre http://localhost:3000 (o el puerto que indique) y pulsa INICIAR EXPLORACIÓN
+
+COMO JUGAR (modo desarrollo):
+1. Instala Node.js (https://nodejs.org)
+2. Abre una terminal en esta carpeta y ejecuta:
+      npm install
+      npm run dev
+3. Abre http://localhost:5173
+
+CONTROLES:
+  W A S D .... Moverse          E ..... Interactuar / cerrar textos
+  SHIFT ...... Correr           F ..... Linterna
+  ESPACIO .... Saltar           V ..... Cámara 1a/3a persona
+  Ratón ...... Cámara           ESC ... Pausa
+
+OBJETIVO:
+Una tormenta de micrometeoritos dejó la estación sin energía principal.
+Recupera la célula de energía en el ALMACÉN, instálala en el zócalo del
+REACTOR y restaura la energía desde la consola del PUENTE.
+Hay 4 diarios de la tripulación repartidos por la estación.
+
+Requisitos: navegador moderno con WebGL (Chrome/Edge/Firefox).
